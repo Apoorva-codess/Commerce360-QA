@@ -1,3 +1,4 @@
+from selenium.common.exceptions import StaleElementReferenceException
 import pytest
 from pathlib import Path
 from selenium import webdriver
@@ -62,23 +63,44 @@ def test_invalid_login(browser):
 def test_add_product_to_cart(browser):
     login(browser, "standard_user", "secret_sauce")
 
-    button = WebDriverWait(browser, 10).until(
-        EC.element_to_be_clickable(
-            (By.ID, "add-to-cart-sauce-labs-backpack")
+    wait = WebDriverWait(
+        browser, 10,
+        ignored_exceptions=(StaleElementReferenceException,)
+    )
+
+    wait.until(EC.url_contains("inventory.html"))
+
+    def click_add_to_cart(driver):
+        driver.find_element(
+            By.ID, "add-to-cart-sauce-labs-backpack"
+        ).click()
+        return True
+
+    wait.until(click_add_to_cart)
+
+    wait.until(
+        EC.text_to_be_present_in_element(
+            (By.CLASS_NAME, "shopping_cart_badge"), "1"
         )
     )
 
-    button.click()
+    def open_cart(driver):
+        driver.find_element(
+            By.CLASS_NAME, "shopping_cart_link"
+        ).click()
+        return True
 
-    browser.find_element(By.CLASS_NAME, "shopping_cart_link").click()
+    wait.until(open_cart)
 
-    product = WebDriverWait(browser, 10).until(
-        EC.visibility_of_element_located(
-            (By.CLASS_NAME, "inventory_item_name")
-        )
+    wait.until(EC.url_contains("cart.html"))
+
+    product_name = wait.until(
+        lambda driver: driver.find_element(
+            By.CLASS_NAME, "inventory_item_name"
+        ).text
     )
 
-    assert product.text == "Sauce Labs Backpack"
+    assert product_name == "Sauce Labs Backpack"
 
     browser.save_screenshot(
         str(SCREENSHOTS / "AUTO003_add_to_cart.png")
