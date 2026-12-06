@@ -1,0 +1,249 @@
+{
+  "info": {
+    "_postman_id": "569b399f-3fe5-4e28-a189-d054b5cfa918",
+    "name": "Commerce360 API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60749736",
+    "_collection_link": "https://go.postman.co/collection/60749736-569b399f-3fe5-4e28-a189-d054b5cfa918?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "API002 — Retrieve a Specific Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Correct product ID returned\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"Product price is valid\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.price).to.be.a(\"number\");",
+              "    pm.expect(data.price).to.be.above(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/1",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "API001 — Retrieve All Products",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Product list is not empty\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.products).to.be.an(\"array\").that.is.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Products contain required fields\", function () {",
+              "    const data = pm.response.json();",
+              "",
+              "    data.products.forEach(function (product) {",
+              "        pm.expect(product).to.have.property(\"id\");",
+              "        pm.expect(product).to.have.property(\"title\");",
+              "        pm.expect(product).to.have.property(\"price\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "API003 — Retrieve a Nonexistent Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Error message is returned\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").that.is.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://dummyjson.com/products/999999",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "999999"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "API004 — Add a Product",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Correct product title returned\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.title).to.eql(\"Organic Cow Milk\");",
+              "});",
+              "",
+              "pm.test(\"Correct product price returned\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.price).to.eql(65);",
+              "});",
+              "",
+              "pm.test(\"Product ID generated\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.id).to.be.a(\"number\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"title\": \"Organic Cow Milk\",\n    \"price\": 65,\n    \"category\": \"groceries\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dummyjson.com/products/add",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "API005 — Invalid Authentication",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid credentials rejected\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Error message is returned\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.message).to.be.a(\"string\").that.is.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Access token is not generated\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.not.have.property(\"accessToken\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"invalid_user\",\n    \"password\": \"wrong_password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "https://dummyjson.com/auth/login",
+          "protocol": "https",
+          "host": [
+            "dummyjson",
+            "com"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
